@@ -1,0 +1,56 @@
+name: RetailPulse CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install black ruff pytest
+
+      - name: Lint with ruff
+        run: ruff check src/ dashboard/ tests/ --exit-zero
+
+      - name: Format check with black
+        run: black --check src/ dashboard/ tests/ || true
+
+      - name: Run tests
+        run: pytest tests/ -v
+
+  build-docker:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -f docker/Dockerfile -t retailpulse:${{ github.sha }} .
+
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8501:8501 --name retailpulse_test retailpulse:${{ github.sha }}
+          sleep 10
+          curl --fail http://localhost:8501/_stcore/health
+          docker stop retailpulse_test
+
+  deploy:
+    needs: build-docker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy notification
+        run: echo "Deploy step — wire in your cloud provider's CLI/action here (AWS ECS, GCP Cloud Run, Streamlit Cloud, etc.)"

@@ -1,0 +1,17 @@
+{
+  "revenue": {
+    "psi": 0.0014,
+    "drift_detected": false,
+    "severity": "none"
+  },
+  "quantity": {
+    "psi": 0.0002,
+    "drift_detected": false,
+    "severity": "none"
+  },
+  "discount": {
+    "psi": 0.0003,
+    "drift_detected": false,
+    "severity": "none"
+  }
+}

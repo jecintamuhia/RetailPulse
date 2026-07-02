@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn
+prophet
+xgboost
+shap
+streamlit
+plotly
+mlflow
+joblib
+evidently
+great-expectations

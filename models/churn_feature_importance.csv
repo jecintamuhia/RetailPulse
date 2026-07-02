@@ -1,0 +1,16 @@
+,0
+frequency,1.3957253
+purchase_gap_std,1.2539537
+monetary,0.6415203
+spend_apparel,0.47016132
+avg_order_value,0.45465067
+spend_beauty,0.30102295
+spend_electronics,0.2627113
+spend_home_and_kitchen,0.2265374
+spend_sports,0.21903065
+spend_grocery,0.2117948
+avg_discount_used,0.18512003
+age,0.12215671
+city_enc,0.11926264
+gender_enc,0.10937647
+tier_enc,0.030341476

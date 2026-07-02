@@ -1,0 +1,61 @@
+product_id,product_name,category,current_stock,est_daily_demand,safety_stock,reorder_point_calc,projected_30d_demand,recommended_order_qty,stock_status,unit_cost,unit_price
+PROD0000,Electronics Item 0,Electronics,61,15.81,19.0,130.0,474.0,432.0,Low - Reorder Soon,216.26,306.69
+PROD0001,Grocery Item 1,Grocery,134,15.2,34.0,140.0,456.0,356.0,Low - Reorder Soon,202.84,394.55
+PROD0002,Grocery Item 2,Grocery,261,15.2,34.0,140.0,456.0,0.0,Healthy,244.58,330.61
+PROD0003,Beauty Item 3,Beauty,427,15.44,28.0,136.0,463.0,0.0,Healthy,199.25,308.28
+PROD0004,Beauty Item 4,Beauty,40,15.44,28.0,136.0,463.0,451.0,Low - Reorder Soon,123.05,216.62
+PROD0005,Grocery Item 5,Grocery,435,15.2,34.0,140.0,456.0,0.0,Healthy,72.61,116.17
+PROD0006,Home & Kitchen Item 6,Home & Kitchen,300,13.87,26.0,123.0,416.0,0.0,Healthy,293.15,414.24
+PROD0007,Grocery Item 7,Grocery,252,15.2,34.0,140.0,456.0,0.0,Healthy,22.86,35.3
+PROD0008,Sports Item 8,Sports,215,14.89,25.0,129.0,447.0,0.0,Healthy,129.94,232.19
+PROD0009,Home & Kitchen Item 9,Home & Kitchen,173,13.87,26.0,123.0,416.0,0.0,Healthy,260.29,353.45
+PROD0010,Grocery Item 10,Grocery,430,15.2,34.0,140.0,456.0,0.0,Healthy,194.22,317.14
+PROD0011,Sports Item 11,Sports,129,14.89,25.0,129.0,447.0,0.0,Healthy,203.82,288.95
+PROD0012,Beauty Item 12,Beauty,458,15.44,28.0,136.0,463.0,0.0,Healthy,41.58,61.13
+PROD0013,Apparel Item 13,Apparel,185,15.66,37.0,147.0,470.0,0.0,Healthy,236.52,460.34
+PROD0014,Electronics Item 14,Electronics,289,15.81,19.0,130.0,474.0,0.0,Healthy,118.69,186.75
+PROD0015,Electronics Item 15,Electronics,87,15.81,19.0,130.0,474.0,406.0,Low - Reorder Soon,91.98,152.53
+PROD0016,Home & Kitchen Item 16,Home & Kitchen,455,13.87,26.0,123.0,416.0,0.0,Healthy,261.49,358.62
+PROD0017,Apparel Item 17,Apparel,476,15.66,37.0,147.0,470.0,0.0,Healthy,100.16,200.2
+PROD0018,Grocery Item 18,Grocery,227,15.2,34.0,140.0,456.0,0.0,Healthy,147.25,247.17
+PROD0019,Beauty Item 19,Beauty,25,15.44,28.0,136.0,463.0,466.0,Critical - Reorder Now,136.54,263.32
+PROD0020,Apparel Item 20,Apparel,340,15.66,37.0,147.0,470.0,0.0,Healthy,319.12,425.84
+PROD0021,Sports Item 21,Sports,44,14.89,25.0,129.0,447.0,428.0,Low - Reorder Soon,54.65,108.66
+PROD0022,Apparel Item 22,Apparel,52,15.66,37.0,147.0,470.0,455.0,Low - Reorder Soon,59.64,92.46
+PROD0023,Beauty Item 23,Beauty,355,15.44,28.0,136.0,463.0,0.0,Healthy,184.21,336.78
+PROD0024,Grocery Item 24,Grocery,338,15.2,34.0,140.0,456.0,0.0,Healthy,63.35,109.55
+PROD0025,Sports Item 25,Sports,48,14.89,25.0,129.0,447.0,424.0,Low - Reorder Soon,121.88,239.08
+PROD0026,Home & Kitchen Item 26,Home & Kitchen,364,13.87,26.0,123.0,416.0,0.0,Healthy,277.43,373.49
+PROD0027,Beauty Item 27,Beauty,52,15.44,28.0,136.0,463.0,439.0,Low - Reorder Soon,34.58,50.67
+PROD0028,Electronics Item 28,Electronics,229,15.81,19.0,130.0,474.0,0.0,Healthy,101.68,189.57
+PROD0029,Apparel Item 29,Apparel,245,15.66,37.0,147.0,470.0,0.0,Healthy,160.66,246.86
+PROD0030,Beauty Item 30,Beauty,113,15.44,28.0,136.0,463.0,378.0,Low - Reorder Soon,171.35,335.34
+PROD0031,Apparel Item 31,Apparel,291,15.66,37.0,147.0,470.0,0.0,Healthy,10.3,16.82
+PROD0032,Beauty Item 32,Beauty,234,15.44,28.0,136.0,463.0,0.0,Healthy,58.18,86.54
+PROD0033,Grocery Item 33,Grocery,395,15.2,34.0,140.0,456.0,0.0,Healthy,105.75,163.2
+PROD0034,Apparel Item 34,Apparel,484,15.66,37.0,147.0,470.0,0.0,Healthy,280.13,407.1
+PROD0035,Home & Kitchen Item 35,Home & Kitchen,60,13.87,26.0,123.0,416.0,382.0,Low - Reorder Soon,40.51,59.54
+PROD0036,Beauty Item 36,Beauty,281,15.44,28.0,136.0,463.0,0.0,Healthy,88.62,153.01
+PROD0037,Apparel Item 37,Apparel,419,15.66,37.0,147.0,470.0,0.0,Healthy,217.57,323.19
+PROD0038,Beauty Item 38,Beauty,129,15.44,28.0,136.0,463.0,362.0,Low - Reorder Soon,247.2,386.04
+PROD0039,Apparel Item 39,Apparel,29,15.66,37.0,147.0,470.0,478.0,Critical - Reorder Now,309.82,493.23
+PROD0040,Grocery Item 40,Grocery,490,15.2,34.0,140.0,456.0,0.0,Healthy,250.13,482.52
+PROD0041,Apparel Item 41,Apparel,34,15.66,37.0,147.0,470.0,473.0,Critical - Reorder Now,58.27,90.36
+PROD0042,Apparel Item 42,Apparel,350,15.66,37.0,147.0,470.0,0.0,Healthy,35.54,51.36
+PROD0043,Grocery Item 43,Grocery,498,15.2,34.0,140.0,456.0,0.0,Healthy,196.42,286.91
+PROD0044,Apparel Item 44,Apparel,444,15.66,37.0,147.0,470.0,0.0,Healthy,219.12,298.53
+PROD0045,Home & Kitchen Item 45,Home & Kitchen,24,13.87,26.0,123.0,416.0,418.0,Critical - Reorder Now,92.18,136.0
+PROD0046,Sports Item 46,Sports,471,14.89,25.0,129.0,447.0,0.0,Healthy,190.86,324.14
+PROD0047,Home & Kitchen Item 47,Home & Kitchen,497,13.87,26.0,123.0,416.0,0.0,Healthy,86.99,173.41
+PROD0048,Grocery Item 48,Grocery,335,15.2,34.0,140.0,456.0,0.0,Healthy,12.75,21.55
+PROD0049,Beauty Item 49,Beauty,469,15.44,28.0,136.0,463.0,0.0,Healthy,51.59,76.57
+PROD0050,Apparel Item 50,Apparel,315,15.66,37.0,147.0,470.0,0.0,Healthy,204.62,279.26
+PROD0051,Sports Item 51,Sports,57,14.89,25.0,129.0,447.0,415.0,Low - Reorder Soon,209.14,285.68
+PROD0052,Grocery Item 52,Grocery,283,15.2,34.0,140.0,456.0,0.0,Healthy,296.93,467.17
+PROD0053,Home & Kitchen Item 53,Home & Kitchen,405,13.87,26.0,123.0,416.0,0.0,Healthy,286.22,480.0
+PROD0054,Sports Item 54,Sports,422,14.89,25.0,129.0,447.0,0.0,Healthy,178.74,284.11
+PROD0055,Sports Item 55,Sports,75,14.89,25.0,129.0,447.0,397.0,Low - Reorder Soon,57.13,85.45
+PROD0056,Apparel Item 56,Apparel,300,15.66,37.0,147.0,470.0,0.0,Healthy,152.31,234.38
+PROD0057,Electronics Item 57,Electronics,156,15.81,19.0,130.0,474.0,0.0,Healthy,179.61,332.87
+PROD0058,Grocery Item 58,Grocery,189,15.2,34.0,140.0,456.0,0.0,Healthy,280.42,445.21
+PROD0059,Grocery Item 59,Grocery,135,15.2,34.0,140.0,456.0,355.0,Low - Reorder Soon,319.15,441.45
