@@ -2,6 +2,7 @@
 RetailPulse - Customer Segmentation (RFM + K-Means)
 F02: 6-8 meaningful segments with business interpretation
 """
+
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -32,11 +33,15 @@ def compute_rfm(transactions: pd.DataFrame, as_of=None) -> pd.DataFrame:
     else:
         as_of = pd.to_datetime(as_of)
 
-    grouped = transactions.groupby("customer_id").agg(
-        last_purchase=("date", "max"),
-        frequency=("transaction_id", "nunique"),
-        monetary=("revenue", "sum"),
-    ).reset_index()
+    grouped = (
+        transactions.groupby("customer_id")
+        .agg(
+            last_purchase=("date", "max"),
+            frequency=("transaction_id", "nunique"),
+            monetary=("revenue", "sum"),
+        )
+        .reset_index()
+    )
     grouped["recency"] = (as_of - grouped["last_purchase"]).dt.days
     return grouped[["customer_id", "recency", "frequency", "monetary"]]
 
@@ -64,23 +69,40 @@ def fit_segments(rfm: pd.DataFrame, n_clusters=6, random_state=42):
 
     # Rank clusters by an RFM composite score (higher = better customer) to assign business labels
     cluster_profile = rfm.groupby("cluster").agg(
-        recency=("recency", "mean"), frequency=("frequency", "mean"), monetary=("monetary", "mean")
+        recency=("recency", "mean"),
+        frequency=("frequency", "mean"),
+        monetary=("monetary", "mean"),
     )
     cluster_profile["score"] = (
-        -cluster_profile["recency"].rank() + cluster_profile["frequency"].rank() + cluster_profile["monetary"].rank()
+        -cluster_profile["recency"].rank()
+        + cluster_profile["frequency"].rank()
+        + cluster_profile["monetary"].rank()
     )
     ranked = cluster_profile.sort_values("score", ascending=False).index.tolist()
-    label_map = {cluster_id: SEGMENT_LABELS.get(rank, f"Segment {rank}") for rank, cluster_id in enumerate(ranked)}
+    label_map = {
+        cluster_id: SEGMENT_LABELS.get(rank, f"Segment {rank}")
+        for rank, cluster_id in enumerate(ranked)
+    }
     rfm["segment"] = rfm["cluster"].map(label_map)
 
-    joblib.dump({"scaler": scaler, "model": best_model, "label_map": label_map, "k": best_k, "silhouette": best_score},
-                os.path.join(MODEL_DIR, "segmentation_model.joblib"))
+    joblib.dump(
+        {
+            "scaler": scaler,
+            "model": best_model,
+            "label_map": label_map,
+            "k": best_k,
+            "silhouette": best_score,
+        },
+        os.path.join(MODEL_DIR, "segmentation_model.joblib"),
+    )
 
     return rfm, best_k, best_score
 
 
 def main():
-    transactions = pd.read_csv(os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"])
+    transactions = pd.read_csv(
+        os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"]
+    )
     rfm = compute_rfm(transactions)
     rfm, k, score = fit_segments(rfm)
     rfm.to_csv(os.path.join(DATA_DIR, "customer_segments.csv"), index=False)

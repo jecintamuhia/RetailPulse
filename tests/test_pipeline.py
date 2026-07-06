@@ -1,4 +1,5 @@
 """Basic validation tests for the RetailPulse pipeline."""
+
 import sys
 import os
 import json
@@ -11,7 +12,14 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 
 def test_customers_schema():
     df = pd.read_csv(os.path.join(DATA_DIR, "customers.csv"))
-    expected_cols = {"customer_id", "age", "gender", "city", "signup_date", "loyalty_tier"}
+    expected_cols = {
+        "customer_id",
+        "age",
+        "gender",
+        "city",
+        "signup_date",
+        "loyalty_tier",
+    }
     assert expected_cols.issubset(set(df.columns))
     assert df["customer_id"].is_unique
 
@@ -31,7 +39,9 @@ def test_segmentation_output():
 def test_forecast_output():
     df = pd.read_csv(os.path.join(DATA_DIR, "demand_forecast.csv"))
     assert "yhat_ensemble" in df.columns
-    assert (df["yhat_ensemble"] >= 0).all() or df["yhat_ensemble"].min() > -1  # allow small negatives near zero
+    assert (df["yhat_ensemble"] >= 0).all() or df[
+        "yhat_ensemble"
+    ].min() > -1  # allow small negatives near zero
 
 
 def test_churn_scores_in_range():
@@ -47,7 +57,9 @@ def test_churn_metrics_meet_recall_target():
     with open(os.path.join(MODEL_DIR, "churn_metrics.json")) as f:
         metrics = json.load(f)
     recall = metrics["classification_report"]["1"]["recall"]
-    assert recall >= 0.65, f"Churn recall {recall:.2f} fell below the 0.65 regression floor"
+    assert (
+        recall >= 0.65
+    ), f"Churn recall {recall:.2f} fell below the 0.65 regression floor"
 
 
 def test_forecast_configs_present():
@@ -55,7 +67,9 @@ def test_forecast_configs_present():
     confirming per-category tuning ran rather than one fixed global config."""
     MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
     path = os.path.join(MODEL_DIR, "forecast_configs.json")
-    assert os.path.exists(path), "forecast_configs.json missing — did forecasting.py run?"
+    assert os.path.exists(
+        path
+    ), "forecast_configs.json missing — did forecasting.py run?"
     with open(path) as f:
         configs = json.load(f)
     assert len(configs) > 0

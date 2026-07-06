@@ -3,6 +3,7 @@ RetailPulse - Drift Detection
 Compares a recent "current" window of transactions/customer features against a
 reference window to detect data drift, supporting the automated retraining loop.
 """
+
 import pandas as pd
 import os
 import json
@@ -16,6 +17,7 @@ def simple_psi(reference: pd.Series, current: pd.Series, bins=10) -> float:
     the full Evidently AI report generation (useful for fast daily batch checks).
     PSI < 0.1: no drift, 0.1-0.25: moderate drift, > 0.25: significant drift."""
     import numpy as np
+
     quantiles = pd.qcut(reference, q=bins, duplicates="drop", retbins=True)[1]
     quantiles[0], quantiles[-1] = -np.inf, np.inf
 
@@ -30,7 +32,9 @@ def simple_psi(reference: pd.Series, current: pd.Series, bins=10) -> float:
 
 
 def run_drift_check():
-    transactions = pd.read_csv(os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"])
+    transactions = pd.read_csv(
+        os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"]
+    )
     cutoff = transactions["date"].max() - pd.Timedelta(days=30)
     reference = transactions[transactions["date"] < cutoff]
     current = transactions[transactions["date"] >= cutoff]
@@ -42,7 +46,11 @@ def run_drift_check():
             report[col] = {
                 "psi": round(psi, 4),
                 "drift_detected": psi > 0.25,
-                "severity": "significant" if psi > 0.25 else ("moderate" if psi > 0.1 else "none"),
+                "severity": (
+                    "significant"
+                    if psi > 0.25
+                    else ("moderate" if psi > 0.1 else "none")
+                ),
             }
         except Exception as e:
             report[col] = {"error": str(e)}
@@ -51,7 +59,9 @@ def run_drift_check():
         json.dump(report, f, indent=2)
 
     print(json.dumps(report, indent=2))
-    any_drift = any(v.get("drift_detected") for v in report.values() if isinstance(v, dict))
+    any_drift = any(
+        v.get("drift_detected") for v in report.values() if isinstance(v, dict)
+    )
     if any_drift:
         print("⚠️  Drift detected — recommend triggering retraining pipeline.")
     else:

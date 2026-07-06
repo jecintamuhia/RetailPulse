@@ -129,11 +129,17 @@ def inject_theme():
 def register_plotly_theme():
     tpl = go.layout.Template()
     tpl.layout.colorway = [
-        COLORS["accent"], "#A5B4FC", COLORS["text_muted"],
-        COLORS["warn"], COLORS["positive"], COLORS["negative"],
+        COLORS["accent"],
+        "#A5B4FC",
+        COLORS["text_muted"],
+        COLORS["warn"],
+        COLORS["positive"],
+        COLORS["negative"],
     ]
     tpl.layout.font = dict(family=FONT_STACK, size=13, color=COLORS["text"])
-    tpl.layout.title = dict(font=dict(size=15, color=COLORS["text"]), x=0, xanchor="left")
+    tpl.layout.title = dict(
+        font=dict(size=15, color=COLORS["text"]), x=0, xanchor="left"
+    )
     tpl.layout.paper_bgcolor = "rgba(0,0,0,0)"
     tpl.layout.plot_bgcolor = "rgba(0,0,0,0)"
     tpl.layout.margin = dict(l=48, r=24, t=48, b=40)
@@ -159,7 +165,9 @@ _LUCIDE_PATHS = {
 }
 
 
-def icon_svg(name: str, size: int = 18, color: str = "currentColor", stroke_width: float = 1.75) -> str:
+def icon_svg(
+    name: str, size: int = 18, color: str = "currentColor", stroke_width: float = 1.75
+) -> str:
     path = _LUCIDE_PATHS.get(name, "")
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
@@ -181,5 +189,9 @@ def section_label(text: str):
 
 
 def risk_badge(tier: str) -> str:
-    cls = {"High": "rp-badge-high", "Medium": "rp-badge-medium", "Low": "rp-badge-low"}.get(tier, "rp-badge-low")
+    cls = {
+        "High": "rp-badge-high",
+        "Medium": "rp-badge-medium",
+        "Low": "rp-badge-low",
+    }.get(tier, "rp-badge-low")
     return f'<span class="rp-badge {cls}">{tier}</span>'

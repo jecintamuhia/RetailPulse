@@ -15,6 +15,7 @@ Changes from v1:
     as a daily/nightly batch, so the earlier "runtime cost" justification for
     using feature_importances_ as a SHAP proxy doesn't hold).
 """
+
 import pandas as pd
 import numpy as np
 import os
@@ -23,7 +24,9 @@ import joblib
 import xgboost as xgb
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.metrics import (
-    roc_auc_score, precision_recall_curve, classification_report,
+    roc_auc_score,
+    precision_recall_curve,
+    classification_report,
 )
 from sklearn.preprocessing import LabelEncoder
 
@@ -34,24 +37,45 @@ os.makedirs(MODEL_DIR, exist_ok=True)
 TARGET_RECALL = 0.70  # business requirement: catch at least 70% of true churners
 
 
-def build_features(customers: pd.DataFrame, transactions: pd.DataFrame, rfm: pd.DataFrame) -> pd.DataFrame:
+def build_features(
+    customers: pd.DataFrame, transactions: pd.DataFrame, rfm: pd.DataFrame
+) -> pd.DataFrame:
     df = customers.merge(rfm, on="customer_id", how="left")
 
-    cat_spend = transactions.groupby(["customer_id", "category"])["revenue"].sum().unstack(fill_value=0)
-    cat_spend.columns = [f"spend_{c.lower().replace(' ', '_').replace('&', 'and')}" for c in cat_spend.columns]
+    cat_spend = (
+        transactions.groupby(["customer_id", "category"])["revenue"]
+        .sum()
+        .unstack(fill_value=0)
+    )
+    cat_spend.columns = [
+        f"spend_{c.lower().replace(' ', '_').replace('&', 'and')}"
+        for c in cat_spend.columns
+    ]
     df = df.merge(cat_spend, on="customer_id", how="left")
 
-    avg_basket = transactions.groupby("customer_id")["revenue"].mean().rename("avg_order_value")
+    avg_basket = (
+        transactions.groupby("customer_id")["revenue"].mean().rename("avg_order_value")
+    )
     df = df.merge(avg_basket, on="customer_id", how="left")
 
-    discount_rate = transactions.groupby("customer_id")["discount"].mean().rename("avg_discount_used")
+    discount_rate = (
+        transactions.groupby("customer_id")["discount"]
+        .mean()
+        .rename("avg_discount_used")
+    )
     df = df.merge(discount_rate, on="customer_id", how="left")
 
     # Purchase-interval variability: customers whose cadence is destabilizing are a
     # stronger churn signal than a static recency/frequency snapshot alone.
-    txn_dates = transactions.sort_values("date").groupby("customer_id")["date"].apply(list)
-    gap_std = txn_dates.apply(lambda ds: pd.Series(ds).diff().dt.days.std() if len(ds) > 2 else np.nan)
-    df = df.merge(gap_std.rename("purchase_gap_std").reset_index(), on="customer_id", how="left")
+    txn_dates = (
+        transactions.sort_values("date").groupby("customer_id")["date"].apply(list)
+    )
+    gap_std = txn_dates.apply(
+        lambda ds: pd.Series(ds).diff().dt.days.std() if len(ds) > 2 else np.nan
+    )
+    df = df.merge(
+        gap_std.rename("purchase_gap_std").reset_index(), on="customer_id", how="left"
+    )
 
     df = df.fillna(0)
 
@@ -66,8 +90,16 @@ def build_features(customers: pd.DataFrame, transactions: pd.DataFrame, rfm: pd.
 
 
 EXCLUDE_COLS = [
-    "customer_id", "gender", "city", "loyalty_tier", "signup_date",
-    "last_purchase_date", "churned", "days_since_last_purchase", "segment", "cluster",
+    "customer_id",
+    "gender",
+    "city",
+    "loyalty_tier",
+    "signup_date",
+    "last_purchase_date",
+    "churned",
+    "days_since_last_purchase",
+    "segment",
+    "cluster",
     "recency",  # excluded: near-identical to the label's own definition (see README "Known limitations")
 ]
 
@@ -102,9 +134,14 @@ def train_churn_model(df: pd.DataFrame):
     scale_pos_weight = (y_train == 0).sum() / max((y_train == 1).sum(), 1)
 
     model = xgb.XGBClassifier(
-        n_estimators=300, max_depth=5, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, eval_metric="auc",
-        scale_pos_weight=scale_pos_weight, random_state=42,
+        n_estimators=300,
+        max_depth=5,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="auc",
+        scale_pos_weight=scale_pos_weight,
+        random_state=42,
     )
     model.fit(X_train, y_train)
 
@@ -113,7 +150,7 @@ def train_churn_model(df: pd.DataFrame):
     preds = (proba_test >= threshold).astype(int)
 
     auc = roc_auc_score(y_test, proba_test)
-    top20_idx = np.argsort(proba_test)[-int(len(proba_test) * 0.2):]
+    top20_idx = np.argsort(proba_test)[-int(len(proba_test) * 0.2) :]
     precision_top20 = y_test.values[top20_idx].mean()
 
     metrics = {
@@ -133,24 +170,37 @@ def train_churn_model(df: pd.DataFrame):
     # Real per-customer SHAP values, computed once at batch time (not a proxy).
     try:
         import shap
+
         explainer = shap.TreeExplainer(model)
         shap_values = explainer.shap_values(X)
         shap_df = pd.DataFrame(shap_values, columns=feature_cols)
         shap_df.insert(0, "customer_id", df["customer_id"].values)
         shap_df.to_csv(os.path.join(MODEL_DIR, "churn_shap_values.csv"), index=False)
-        importance = pd.Series(np.abs(shap_values).mean(axis=0), index=feature_cols).sort_values(ascending=False)
+        importance = pd.Series(
+            np.abs(shap_values).mean(axis=0), index=feature_cols
+        ).sort_values(ascending=False)
     except ImportError:
         # SHAP not installed in this environment — fall back to XGBoost's built-in
         # importance so the pipeline still completes, but flag it clearly.
-        importance = pd.Series(model.feature_importances_, index=feature_cols).sort_values(ascending=False)
-        print("WARNING: shap not installed — falling back to feature_importances_ (less faithful explainability).")
+        importance = pd.Series(
+            model.feature_importances_, index=feature_cols
+        ).sort_values(ascending=False)
+        print(
+            "WARNING: shap not installed — falling back to feature_importances_ (less faithful explainability)."
+        )
 
     importance.to_csv(os.path.join(MODEL_DIR, "churn_feature_importance.csv"))
 
     return model, metrics, X_test, proba_test, threshold
 
 
-def score_out_of_fold(df: pd.DataFrame, feature_cols: list, scale_pos_weight: float, threshold: float, n_splits=5):
+def score_out_of_fold(
+    df: pd.DataFrame,
+    feature_cols: list,
+    scale_pos_weight: float,
+    threshold: float,
+    n_splits=5,
+):
     """Produces honest, dashboard-facing churn scores: every customer is scored
     by a model that did NOT see them during training (5-fold OOF), instead of
     reusing the single model fit on 80% of the data to score 100% of it."""
@@ -158,9 +208,14 @@ def score_out_of_fold(df: pd.DataFrame, feature_cols: list, scale_pos_weight: fl
     y = df["churned"]
 
     oof_model = xgb.XGBClassifier(
-        n_estimators=300, max_depth=5, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, eval_metric="auc",
-        scale_pos_weight=scale_pos_weight, random_state=42,
+        n_estimators=300,
+        max_depth=5,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="auc",
+        scale_pos_weight=scale_pos_weight,
+        random_state=42,
     )
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
     oof_proba = cross_val_predict(oof_model, X, y, cv=cv, method="predict_proba")[:, 1]
@@ -168,21 +223,29 @@ def score_out_of_fold(df: pd.DataFrame, feature_cols: list, scale_pos_weight: fl
     scored = df[["customer_id", "segment"]].copy()
     scored["churn_probability"] = oof_proba
     scored["churn_risk_tier"] = pd.cut(
-        scored["churn_probability"], bins=[0, threshold * 0.6, threshold, 1.0],
+        scored["churn_probability"],
+        bins=[0, threshold * 0.6, threshold, 1.0],
         labels=["Low", "Medium", "High"],
     )
     return scored
 
 
 def main():
-    customers = pd.read_csv(os.path.join(DATA_DIR, "customers.csv"), parse_dates=["signup_date", "last_purchase_date"])
-    transactions = pd.read_csv(os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"])
+    customers = pd.read_csv(
+        os.path.join(DATA_DIR, "customers.csv"),
+        parse_dates=["signup_date", "last_purchase_date"],
+    )
+    transactions = pd.read_csv(
+        os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"]
+    )
     rfm = pd.read_csv(os.path.join(DATA_DIR, "customer_segments.csv"))
 
     df = build_features(customers, transactions, rfm)
     model, metrics, X_test, proba_test, threshold = train_churn_model(df)
 
-    df_scored = score_out_of_fold(df, FEATURE_COLS, metrics["scale_pos_weight"], threshold)
+    df_scored = score_out_of_fold(
+        df, FEATURE_COLS, metrics["scale_pos_weight"], threshold
+    )
     df_scored.to_csv(os.path.join(DATA_DIR, "churn_scores.csv"), index=False)
 
     with open(os.path.join(MODEL_DIR, "churn_metrics.json"), "w") as f:
@@ -192,7 +255,9 @@ def main():
     precision = metrics["classification_report"]["1"]["precision"]
     print(f"AUC-ROC: {metrics['auc_roc']:.3f}")
     print(f"Decision threshold: {threshold:.3f} (tuned for recall >= {TARGET_RECALL})")
-    print(f"Recall (churned class): {recall:.3f} | Precision (churned class): {precision:.3f}")
+    print(
+        f"Recall (churned class): {recall:.3f} | Precision (churned class): {precision:.3f}"
+    )
     print(f"Precision@top20%: {metrics['precision_at_top20pct']:.3f}")
 
 

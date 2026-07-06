@@ -13,12 +13,14 @@ Changes from v1:
     it is NOT an ensemble today (no LSTM residual model ships in this repo).
     The dashboard and README describe this pipeline as "Prophet-based" only.
 """
+
 import pandas as pd
 import numpy as np
 import os
 import json
 from prophet import Prophet
 import warnings
+
 warnings.filterwarnings("ignore")
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -29,10 +31,14 @@ CHANGEPOINT_GRID = [0.05, 0.1, 0.2, 0.35]
 
 
 def build_daily_series(transactions: pd.DataFrame, group_col="category"):
-    daily = transactions.groupby([group_col, "date"]).agg(
-        demand=("quantity", "sum"),
-        avg_discount=("discount", "mean"),
-    ).reset_index()
+    daily = (
+        transactions.groupby([group_col, "date"])
+        .agg(
+            demand=("quantity", "sum"),
+            avg_discount=("discount", "mean"),
+        )
+        .reset_index()
+    )
     return daily
 
 
@@ -42,7 +48,9 @@ def mape(y_true, y_pred):
     return np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100
 
 
-def _fit_prophet(train: pd.DataFrame, changepoint_prior_scale: float, with_regressor: bool) -> Prophet:
+def _fit_prophet(
+    train: pd.DataFrame, changepoint_prior_scale: float, with_regressor: bool
+) -> Prophet:
     model = Prophet(
         yearly_seasonality=True,
         weekly_seasonality=True,
@@ -57,9 +65,11 @@ def _fit_prophet(train: pd.DataFrame, changepoint_prior_scale: float, with_regre
 
 
 def forecast_category(daily_df: pd.DataFrame, category: str, horizon=30):
-    sub = daily_df[daily_df["category"] == category][["date", "demand", "avg_discount"]].rename(
-        columns={"date": "ds", "demand": "y"}
-    ).sort_values("ds")
+    sub = (
+        daily_df[daily_df["category"] == category][["date", "demand", "avg_discount"]]
+        .rename(columns={"date": "ds", "demand": "y"})
+        .sort_values("ds")
+    )
 
     if len(sub) < 60:
         return None, None, None
@@ -75,8 +85,12 @@ def forecast_category(daily_df: pd.DataFrame, category: str, horizon=30):
     for cps in CHANGEPOINT_GRID:
         candidate = _fit_prophet(train, cps, with_regressor=True)
         future_test = candidate.make_future_dataframe(periods=len(test), freq="D")
-        future_test = future_test.merge(sub[["ds", "avg_discount"]], on="ds", how="left")
-        future_test["avg_discount"] = future_test["avg_discount"].fillna(sub["avg_discount"].mean())
+        future_test = future_test.merge(
+            sub[["ds", "avg_discount"]], on="ds", how="left"
+        )
+        future_test["avg_discount"] = future_test["avg_discount"].fillna(
+            sub["avg_discount"].mean()
+        )
         forecast_test = candidate.predict(future_test)
         pred_test = forecast_test.tail(len(test))["yhat"].values
         cand_mape = mape(test["y"].values, pred_test) if len(test) > 0 else np.inf
@@ -126,7 +140,9 @@ def run_all_forecasts(transactions: pd.DataFrame, horizon=30):
     return forecasts, metrics
 
 
-def blend_with_lstm(prophet_forecast: pd.DataFrame, lstm_residuals: pd.DataFrame = None):
+def blend_with_lstm(
+    prophet_forecast: pd.DataFrame, lstm_residuals: pd.DataFrame = None
+):
     """Extension point for an LSTM residual-correction model. NOT an ensemble
     today: no LSTM model ships in this repo, so this always returns the
     Prophet forecast unchanged. Do not describe this pipeline as "Prophet+LSTM"
@@ -141,7 +157,9 @@ def blend_with_lstm(prophet_forecast: pd.DataFrame, lstm_residuals: pd.DataFrame
 
 
 def main():
-    transactions = pd.read_csv(os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"])
+    transactions = pd.read_csv(
+        os.path.join(DATA_DIR, "transactions.csv"), parse_dates=["date"]
+    )
     forecasts, metrics = run_all_forecasts(transactions, horizon=30)
     forecasts = blend_with_lstm(forecasts)
     forecasts.to_csv(os.path.join(DATA_DIR, "demand_forecast.csv"), index=False)

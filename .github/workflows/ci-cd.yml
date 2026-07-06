@@ -10,10 +10,10 @@ jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.3.5
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5.6.0
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
@@ -35,7 +35,7 @@ jobs:
     needs: lint-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.3.5
+      - uses: actions/checkout@v4
 
       - name: Build Docker image
         run: docker build -f docker/Dockerfile -t retailpulse:${{ github.sha }} .
