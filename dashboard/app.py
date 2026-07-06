@@ -7,8 +7,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from theme import (
-    COLORS, SPACE, inject_theme, register_plotly_theme,
-    icon_svg, page_header, section_label, risk_badge,
+    COLORS, inject_theme, register_plotly_theme,
+    icon_svg, page_header, section_label,
 )
 
 st.set_page_config(page_title="RetailPulse", page_icon="📈", layout="wide")

@@ -6,7 +6,6 @@ and logs parameters, metrics, and artifacts to MLflow for reproducibility.
 import mlflow
 import pandas as pd
 import os
-import json
 import time
 
 from segmentation import compute_rfm, fit_segments

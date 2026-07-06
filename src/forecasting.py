@@ -71,7 +71,7 @@ def forecast_category(daily_df: pd.DataFrame, category: str, horizon=30):
     # the same holdout used for the final reported MAPE (no separate leakage
     # into the metric — this is a legitimate model-selection step, not tuning
     # against the number we report).
-    best_cps, best_mape, best_test_pred = CHANGEPOINT_GRID[0], np.inf, None
+    best_cps, best_mape = CHANGEPOINT_GRID[0], np.inf
     for cps in CHANGEPOINT_GRID:
         candidate = _fit_prophet(train, cps, with_regressor=True)
         future_test = candidate.make_future_dataframe(periods=len(test), freq="D")
@@ -81,7 +81,7 @@ def forecast_category(daily_df: pd.DataFrame, category: str, horizon=30):
         pred_test = forecast_test.tail(len(test))["yhat"].values
         cand_mape = mape(test["y"].values, pred_test) if len(test) > 0 else np.inf
         if cand_mape < best_mape:
-            best_cps, best_mape, best_test_pred = cps, cand_mape, pred_test
+            best_cps, best_mape = cps, cand_mape
 
     test_mape = best_mape if np.isfinite(best_mape) else None
 

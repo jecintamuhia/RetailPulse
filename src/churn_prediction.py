@@ -23,7 +23,7 @@ import joblib
 import xgboost as xgb
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.metrics import (
-    roc_auc_score, precision_score, precision_recall_curve, classification_report,
+    roc_auc_score, precision_recall_curve, classification_report,
 )
 from sklearn.preprocessing import LabelEncoder
 
