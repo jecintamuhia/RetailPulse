@@ -23,10 +23,10 @@ jobs:
           pip install black ruff pytest
 
       - name: Lint with ruff
-        run: ruff check src/ dashboard/ tests/ --exit-zero
+        run: ruff check src/ dashboard/ tests/
 
       - name: Format check with black
-        run: black --check src/ dashboard/ tests/ || true
+        run: black --check src/ dashboard/ tests/
 
       - name: Run tests
         run: pytest tests/ -v
